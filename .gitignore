@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds & Distribution
+dist/
+dist-electron/
+release/
+build/
+out/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Android / Gradle
+android-xr/.gradle/
+android-xr/build/
+android-xr/app/build/
+android-xr/local.properties
+android-xr/captures/
+android-xr/.cxx/
+android-xr/.externalNativeBuild/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jks
+*.keystore
+
+# MediaPipe / Model caches (if downloaded locally)
+*.task
+!windows-app/public/models/.gitkeep
