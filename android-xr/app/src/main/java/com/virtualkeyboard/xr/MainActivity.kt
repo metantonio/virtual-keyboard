@@ -1,6 +1,10 @@
 package com.virtualkeyboard.xr
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.xr.arcore.Hand
@@ -98,10 +103,12 @@ private fun VirtualKeyboardApp(
     xrSession: Session?,
     surfaceController: SurfaceHandController,
 ) {
+    val context = LocalContext.current
     var layoutId by remember { mutableStateOf(LayoutId.EN_US) }
     var shiftActive by remember { mutableStateOf(false) }
     var typedText by remember { mutableStateOf("") }
     var lastPressedCode by remember { mutableStateOf<String?>(null) }
+    var copiedNotice by remember { mutableStateOf(false) }
 
     val activeLayout = layouts[layoutId] ?: layouts.values.first()
     val keyRects = remember(activeLayout) { KeyboardLayoutRepository.buildKeyRects(activeLayout) }
@@ -131,6 +138,31 @@ private fun VirtualKeyboardApp(
         if (lastPressedCode != null) {
             delay(180)
             lastPressedCode = null
+        }
+    }
+
+    LaunchedEffect(copiedNotice) {
+        if (copiedNotice) {
+            delay(1400)
+            copiedNotice = false
+        }
+    }
+
+    val handleCopyText: () -> Unit = {
+        if (typedText.isNotEmpty()) {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("Virtual Keyboard Text", typedText))
+            copiedNotice = true
+        }
+    }
+
+    val handleShareText: () -> Unit = {
+        if (typedText.isNotEmpty()) {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, typedText)
+            }
+            context.startActivity(Intent.createChooser(shareIntent, "Share text"))
         }
     }
 
@@ -166,10 +198,13 @@ private fun VirtualKeyboardApp(
             lastPressedCode = lastPressedCode,
             surfaceStatus = surfaceState.statusText,
             isAnchored = surfaceState.isAnchoredToSurface,
+            copiedNotice = copiedNotice,
             onKeyPress = handleKeyPress,
             onToggleLayout = { layoutId = layoutId.toggled() },
             onSnapToDesk = { surfaceController.snapToDetectedSurface() },
             onClearAnchor = { surfaceController.clearSurfaceAnchor() },
+            onCopyText = handleCopyText,
+            onShareText = handleShareText,
             modifier = Modifier.fillMaxSize(),
         )
     }

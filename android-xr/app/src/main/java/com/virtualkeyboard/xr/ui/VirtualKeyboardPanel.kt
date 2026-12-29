@@ -46,10 +46,13 @@ fun VirtualKeyboardPanel(
     lastPressedCode: String?,
     surfaceStatus: String,
     isAnchored: Boolean,
+    copiedNotice: Boolean,
     onKeyPress: (KeyDefinition) -> Unit,
     onToggleLayout: () -> Unit,
     onSnapToDesk: () -> Unit,
     onClearAnchor: () -> Unit,
+    onCopyText: () -> Unit,
+    onShareText: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -115,20 +118,55 @@ fun VirtualKeyboardPanel(
                 }
             }
 
-            // Live typed text preview bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xCC020617), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            // Live typed text preview bar + Copy / Share actions
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = typedText.ifEmpty { "Place this panel over your desk and tap keys with your fingers…" },
-                    color = if (typedText.isEmpty()) Color(0xFF64748B) else Color(0xFFF1F5F9),
-                    fontSize = 15.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(Color(0xCC020617), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    Text(
+                        text = typedText.ifEmpty { "Place this panel over your desk and tap keys with your fingers…" },
+                        color = if (typedText.isEmpty()) Color(0xFF64748B) else Color(0xFFF1F5F9),
+                        fontSize = 15.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onCopyText,
+                    enabled = typedText.isNotEmpty(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        if (copiedNotice) Color(0xFF34D399) else Color(0xFF38BDF8),
+                    ),
+                ) {
+                    Text(
+                        text = if (copiedNotice) "Copied!" else "Copy",
+                        color = if (copiedNotice) Color(0xFF6EE7B7) else Color(0xFFBAE6FD),
+                        fontSize = 12.sp,
+                    )
+                }
+
+                Button(
+                    onClick = onShareText,
+                    enabled = typedText.isNotEmpty(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                ) {
+                    Text(
+                        text = "Share",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                    )
+                }
             }
 
             // Keyboard rows
